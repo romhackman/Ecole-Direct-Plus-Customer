@@ -1,26 +1,24 @@
-<div align="center">
+<p align="center">
+  <img src="logo.png" alt="Logo École Directe Plus Customizer" width="128" />
+</p>
 
-<img src="logo.png" alt="Logo École Directe Plus Customizer" width="128" />
+<h1 align="center">🎓 École Directe Plus — Customizer</h1>
 
-<h1>
-  <span style="color:#8972b9">
-    🎓 École Directe Plus — Customizer
-  </span>
-</h1>
+<p align="center">Personnalisez votre profil simplement.</p>
 
-<p>Personnalisez votre profil simplement.</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/manifest-v1.1.3-8972b9?style=for-the-badge&labelColor=130f21" alt="Manifest Version" />
+  <img src="https://img.shields.io/badge/licence-non%20affili%C3%A9-23183a?style=for-the-badge&labelColor=130f21" alt="Licence" />
+  <img src="https://img.shields.io/badge/statut-actif-8972b9?style=for-the-badge&labelColor=130e22" alt="Statut" />
+</p>
 
-![Manifest Version](https://img.shields.io/badge/manifest-v1.1.2-8972b9?style=for-the-badge&labelColor=130f21)
-![Licence](https://img.shields.io/badge/licence-non%20affili%C3%A9-23183a?style=for-the-badge&labelColor=130f21)
-![Statut](https://img.shields.io/badge/statut-actif-8972b9?style=for-the-badge&labelColor=130e22)
-
-</div>
+---
 
 > Une extension complémentaire pour personnaliser l'affichage de votre profil sur **École Directe Plus**.
 
-## <span style="color:#8972b9">🖼️ Avant / Après</span>
+## 🖼️ Avant / Après
 
-| <span style="color:#8972b9">Avant</span> | <span style="color:#8972b9">Après</span> |
+| Avant | Après |
 |:---:|:---:|
 | ![Avant](./img/last.png) | ![Après](./img/after.png) |
 
@@ -28,24 +26,15 @@
 
 ---
 
-## <span style="color:#8972b9">📑 Sommaire</span>
+## 📑 Sommaire
 
 - [✨ À propos](#-à-propos)
 - [🔒 Fonctionnement local](#-fonctionnement-local)
 - [🎨 Fonctionnalités](#-fonctionnalités)
 - [🚀 Installation](#-installation)
-- [🛠️ Structure du projet](#️-structure-du-projet)
-- [⚙️ Détails techniques](#️-détails-techniques)
-- [❓ FAQ](#-faq)
-- [🔐 Vie privée](#-vie-privée)
-- [🐛 Signaler un problème](#-signaler-un-problème)
-- [🤝 Contribution](#-contribution)
-- [⚠️ Avertissement](#️-avertissement)
-- [❤️ Remerciements](#️-remerciements)
-
 ---
 
-## <span style="color:#8972b9">✨ À propos</span>
+## ✨ À propos
 
 **École Directe Plus — Customizer** est une extension de navigateur conçue pour fonctionner avec [École Directe Plus](https://ecole-directe.plus).
 
@@ -55,7 +44,7 @@ L'objectif est simple : **personnaliser l'apparence de son compte sans jamais mo
 
 ---
 
-## <span style="color:#8972b9">🔒 Fonctionnement local</span>
+## 🔒 Fonctionnement local
 
 Toutes les modifications sont effectuées **côté navigateur uniquement**.
 
@@ -67,27 +56,27 @@ Elles n'ont **aucun impact** sur :
 
 ---
 
-## <span style="color:#8972b9">🎨 Fonctionnalités</span>
+## 🎨 Fonctionnalités
 
-### <span style="color:#a491cc">👤 Personnalisation du profil</span>
+### 👤 Personnalisation du profil
 - Modification du prénom.
 - Modification du nom.
 - Possibilité de masquer le nom.
 
-### <span style="color:#a491cc">🏫 Informations scolaires</span>
+### 🏫 Informations scolaires
 - Modification du nom de l'établissement.
 - Personnalisation de la classe.
 
-### <span style="color:#a491cc">🖼️ Photo de profil</span>
+### 🖼️ Photo de profil
 - Importation d'une image depuis son appareil.
 - Utilisation d'une image via une URL.
 - Aperçu instantané.
 - Retour automatique à la photo originale.
 
-### <span style="color:#a491cc">👀 Aperçu en direct</span>
+### 👀 Aperçu en direct
 Toutes les modifications sont visibles immédiatement dans la fenêtre du Customizer avant leur sauvegarde.
 
-### <span style="color:#a491cc">💾 Sauvegarde locale</span>
+### 💾 Sauvegarde locale
 Les paramètres sont enregistrés dans le `localStorage` :
 
 | Paramètre | Description |
@@ -99,17 +88,17 @@ Les paramètres sont enregistrés dans le `localStorage` :
 | `className` | Classe personnalisée |
 | `imageURL` | URL ou image personnalisée |
 
-### <span style="color:#a491cc">🔄 Réinitialisation</span>
+### 🔄 Réinitialisation
 Le bouton Réinitialiser supprime les personnalisations et recharge les informations originales du profil.
 
-### <span style="color:#a491cc">⭐ Logo</span>
+### ⭐ Logo
 L'extension possède également son propre logo 128 × 128 pixels (`logo.png`).
 
 ---
 
-## <span style="color:#8972b9">🚀 Installation</span>
+## 🚀 Installation
 
-### <span style="color:#a491cc">📦 Depuis les sources</span>
+### 📦 Depuis les sources
 
 ```bash
 git clone [https://github.com/romhackman/Ecole-Direct-Plus-Customer.git](https://github.com/romhackman/Ecole-Direct-Plus-Customer.git)
