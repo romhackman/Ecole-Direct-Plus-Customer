@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emploi du temps - ÉcoleDirecte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg-main: #0B0F17;
+    --bg-card: #151C28;
+    --border-color: rgba(255, 255, 255, 0.08);
+    
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    
+    --accent-primary: #6366F1;
+    --accent-glow: rgba(99, 102, 241, 0.25);
+    
+    --subject-math: #38BDF8;
+    --subject-fr: #F472B6;
+    --subject-ang: #FBBF24;
+    --subject-eps: #34D399;
+    --subject-pro: #A78BFA;
+    --subject-pc: #F87171;
+    --subject-hg: #F97316;
+    --subject-art: #EC4899;
+    --subject-default: #818CF8;
+
+    --font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+*, ::after, ::before {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-family);
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding-bottom: 50px;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+    background-attachment: fixed;
+}
+
+.header {
+    background: rgba(21, 28, 40, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+}
+
+.header h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-badge {
+    background: var(--accent-glow);
+    color: #818CF8;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.container {
+    max-width: 1600px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.control-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.control-card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: var(--text-primary);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input[type="text"],
+input[type="date"] {
+    background: rgba(11, 15, 23, 0.6);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.fetch-btn {
+    width: 100%;
+    background: var(--accent-primary);
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+.fetch-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+#status {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: none;
+}
+
+.status-loading {
+    background: rgba(99, 102, 241, 0.1);
+    color: #818CF8;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    display: block !important;
+}
+
+.status-success {
+    background: rgba(52, 211, 153, 0.1);
+    color: #34D399;
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    display: block !important;
+}
+
+#error {
+    display: none;
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(248, 113, 113, 0.1);
+    color: #F87171;
+    border: 1px solid rgba(248, 113, 113, 0.2);
+    border-radius: 10px;
+    font-size: 0.85rem;
+}
+
+.semaine-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px 16px 0 0;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.semaine-bar .title {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.nav-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.table-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    overflow-x: auto;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.tableau {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 1100px;
+    table-layout: fixed;
+}
+
+.tableau thead th {
+    height: 55px;
+    background: rgba(11, 15, 23, 0.5);
+    border-bottom: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.tableau thead th:first-child {
+    width: 70px;
+}
+
+.cell {
+    height: 36px;
+    position: relative;
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.heure-cell {
+    width: 70px;
+    height: 36px;
+    text-align: center;
+    vertical-align: top;
+    padding-top: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.jour-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* CARTE COURS */
+.cours {
+    position: absolute;
+    padding: 4px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-sizing: border-box;
+    z-index: 10;
+    gap: 1px;
+}
+
+/* Survol de la souris */
+.cours:hover {
+    z-index: 100 !important;
+    transform: scale(1.04) translateY(-2px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    filter: brightness(1.15);
+}
+
+.horaire {
+    font-size: 0.65rem;
+    font-weight: 700;
+    opacity: 0.85;
+    line-height: 1;
+}
+
+.matiere {
+    font-weight: 800;
+    font-size: 0.78rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.prof {
+    font-size: 0.68rem;
+    font-weight: 500;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+}
+
+/* Visibilité garantie pour la salle */
+.salle {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #FFF;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 1px 4px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: auto;
+}
+
+/* Couleurs par Matière */
+.math { background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.08)); border-left: 4px solid var(--subject-math); }
+.francais { background: linear-gradient(135deg, rgba(244, 114, 182, 0.25), rgba(244, 114, 182, 0.08)); border-left: 4px solid var(--subject-fr); }
+.anglais { background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(251, 191, 36, 0.08)); border-left: 4px solid var(--subject-ang); }
+.eps { background: linear-gradient(135deg, rgba(52, 211, 153, 0.25), rgba(52, 211, 153, 0.08)); border-left: 4px solid var(--subject-eps); }
+.pro { background: linear-gradient(135deg, rgba(167, 139, 250, 0.25), rgba(167, 139, 250, 0.08)); border-left: 4px solid var(--subject-pro); }
+.physique { background: linear-gradient(135deg, rgba(248, 113, 113, 0.25), rgba(248, 113, 113, 0.08)); border-left: 4px solid var(--subject-pc); }
+.histoire { background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(249, 115, 22, 0.08)); border-left: 4px solid var(--subject-hg); }
+.art { background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(236, 72, 153, 0.08)); border-left: 4px solid var(--subject-art); }
+.autre { background: linear-gradient(135deg, rgba(129, 140, 248, 0.25), rgba(129, 140, 248, 0.08)); border-left: 4px solid var(--subject-default); }
+
+.cours.annule {
+    background: rgba(248, 113, 113, 0.15) !important;
+    border-left-color: #F87171 !important;
+    opacity: 0.7;
+}
+.cours.annule .matiere { text-decoration: line-through; }
+
+/* MODAL POPUP */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 15, 23, 0.8);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 24px;
+    width: 90%;
+    max-width: 480px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    transform: scale(0.92);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.active .modal {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 14px;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.modal-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.modal-close {
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.modal-close:hover { background: rgba(255, 255, 255, 0.15); }
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.modal-row {
+    background: rgba(11, 15, 23, 0.5);
+    padding: 12px 14px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+}
+
+.modal-row .label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.modal-row .valeur {
+    font-weight: 700;
+    text-align: right;
+}
+
+.empty {
+    background: var(--bg-card);
+    padding: 60px;
+    text-align: center;
+    border-radius: 16px;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>📚 Mon Emploi du Temps</h1>
+    <div class="header-badge">ÉcoleDirecte</div>
+</div>
+
+<div class="container">
+
+    <div class="control-card">
+        <h2>🔄 Synchronisation ÉcoleDirecte</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="token">Token X-Token</label>
+                <input type="text" id="token" placeholder="Ton token de session">
+            </div>
+            <div class="form-group">
+                <label for="etablissement">N° Établissement</label>
+                <input type="text" id="etablissement" value="4865">
+            </div>
+            <div class="form-group">
+                <label for="dateDebut">Date de début</label>
+                <input type="date" id="dateDebut" value="2026-08-31">
+            </div>
+            <div class="form-group">
+                <label for="dateFin">Date de fin</label>
+                <input type="date" id="dateFin" value="2026-09-06">
+            </div>
+        </div>
+
+        <button class="fetch-btn" onclick="chargerDepuisAPI()">⚡ Charger les cours</button>
+
+        <div id="status"></div>
+        <div id="error"></div>
+    </div>
+
+    <div id="resultat"></div>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="fermerModal(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="modalMatiere">Matière</div>
+                <div class="modal-subtitle" id="modalCodeMatiere"></div>
+            </div>
+            <button class="modal-close" onclick="forcerFermerModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+const VERSION_API = "4.101.2";
+
+async function chargerDepuisAPI() {
+    const token = document.getElementById("token").value.trim();
+    const etablissement = document.getElementById("etablissement").value.trim();
+    const dateDebut = document.getElementById("dateDebut").value;
+    const dateFin = document.getElementById("dateFin").value;
+    const status = document.getElementById("status");
+    const error = document.getElementById("error");
+
+    error.style.display = "none";
+
+    if (!token) {
+        afficherErreur("Renseigne le X-Token.");
+        return;
+    }
+
+    status.className = "status-loading";
+    status.textContent = "⏳ Chargement en cours...";
+
+    const url = `https://api.ecoledirecte.com/v3/E/${etablissement}/emploidutemps.awp?verbe=get&v=${VERSION_API}`;
+    const payload = { dateDebut, dateFin, avecTrous: false };
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-Token": token
+            },
+            body: "data=" + encodeURIComponent(JSON.stringify(payload))
+        });
+
+        const json = await response.json();
+
+        if (json.code !== 200) {
+            throw new Error(json.message || "Erreur " + json.code);
+        }
+
+        status.className = "status-success";
+        status.textContent = "✅ Emploi du temps synchronisé !";
+        
+        generer(json.data || []);
+
+    } catch (err) {
+        status.style.display = "none";
+        afficherErreur("❌ " + err.message);
+    }
+}
+
+function changerSemaine(decalageJours) {
+    const dDebut = new Date(document.getElementById("dateDebut").value);
+    const dFin = new Date(document.getElementById("dateFin").value);
+
+    dDebut.setDate(dDebut.getDate() + decalageJours);
+    dFin.setDate(dFin.getDate() + decalageJours);
+
+    document.getElementById("dateDebut").value = dDebut.toISOString().split('T')[0];
+    document.getElementById("dateFin").value = dFin.toISOString().split('T')[0];
+
+    chargerDepuisAPI();
+}
+
+function nomMatiere(nom) {
+    if (!nom) return "Cours";
+    const noms = {
+        "MATHEMATIQUES": "Maths",
+        "FRANCAIS": "Français",
+        "ANGLAIS LV1": "Anglais",
+        "ED.PHYSIQUE & SPORT.": "EPS",
+        "PHYSIQUE-CHIMIE": "Physique",
+        "ENSEIGNT PROFESSION.": "Enseignement Pro",
+        "HIST.GEO.EN.MOR.CIV.": "Histoire-Géo",
+        "ARTS APPL.CULT.ARTIS": "Arts Appliqués"
+    };
+    return noms[nom.toUpperCase()] || nom;
+}
+
+function classeMatiere(nom) {
+    const n = (nom || "").toUpperCase();
+    if (n.includes("MATH")) return "math";
+    if (n.includes("FRAN")) return "francais";
+    if (n.includes("ANGLAIS")) return "anglais";
+    if (n.includes("ED.PHYSIQUE") || n === "EPS") return "eps";
+    if (n.includes("PROFESSION")) return "pro";
+    if (n.includes("PHYSIQUE")) return "physique";
+    if (n.includes("HIST")) return "histoire";
+    if (n.includes("ART")) return "art";
+    return "autre";
+}
+
+function parseMinutes(timeStr, fullDateStr) {
+    if (timeStr && timeStr.includes(":")) {
+        const [h, m] = timeStr.split(":").map(Number);
+        return h * 60 + m;
+    }
+    if (fullDateStr) {
+        const parts = fullDateStr.split(" ");
+        if (parts.length > 1) {
+            const [h, m] = parts[1].split(":").map(Number);
+            return h * 60 + m;
+        }
+    }
+    return null;
+}
+
+function obtenirNomProf(c) {
+    return c.prof || c.professeur || c.enseignant || (c.professeurs && c.professeurs.length > 0 ? c.professeurs.join(", ") : "");
+}
+
+function generer(coursList) {
+    const resultat = document.getElementById("resultat");
+    resultat.innerHTML = "";
+
+    if (!coursList || coursList.length === 0) {
+        resultat.innerHTML = `<div class="empty">Aucun cours trouvé pour cette période.</div>`;
+        return;
+    }
+
+    const premierCours = coursList[0];
+    const dateRef = new Date(premierCours.start_date || premierCours.date);
+    const lundi = new Date(dateRef);
+    const jour = lundi.getDay();
+    lundi.setDate(lundi.getDate() + (jour === 0 ? -6 : 1 - jour));
+
+    const barHeader = document.createElement("div");
+    barHeader.className = "semaine-bar";
+    barHeader.innerHTML = `
+        <button class="nav-btn" onclick="changerSemaine(-7)">◄ Semaine précédente</button>
+        <div class="title">📅 Semaine du ${lundi.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
+        <button class="nav-btn" onclick="changerSemaine(7)">Semaine suivante ►</button>
+    `;
+    resultat.appendChild(barHeader);
+
+    const startHour = 8 * 60;
+    const endHour = 18 * 60;
+    const step = 30;
+    const totalRows = (endHour - startHour) / step;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrapper";
+
+    const table = document.createElement("table");
+    table.className = "tableau";
+
+    let headerHTML = `<thead><tr><th>Heure</th>`;
+    for (let j = 0; j < 5; j++) {
+        const d = new Date(lundi);
+        d.setDate(lundi.getDate() + j);
+        headerHTML += `<th>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</th>`;
+    }
+    headerHTML += `</tr></thead><tbody>`;
+
+    for (let i = 0; i < totalRows; i++) {
+        const totalMin = startHour + i * step;
+        const h = String(Math.floor(totalMin / 60)).padStart(2, "0");
+        const m = String(totalMin % 60).padStart(2, "0");
+
+        headerHTML += `<tr><td class="heure-cell">${h}:${m}</td>`;
+        for (let j = 1; j <= 5; j++) {
+            headerHTML += `<td class="cell"><div class="jour-layer" data-day="${j}"></div></td>`;
+        }
+        headerHTML += `</tr>`;
+    }
+
+    headerHTML += `</tbody>`;
+    table.innerHTML = headerHTML;
+    wrapper.appendChild(table);
+    resultat.appendChild(wrapper);
+
+    const coursParJour = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+
+    coursList.forEach(c => {
+        const dateObj = new Date(c.start_date || c.date);
+        let dayOfWeek = dateObj.getDay();
+        if (dayOfWeek < 1 || dayOfWeek > 5) return;
+
+        const startMin = parseMinutes(c.heureDebut, c.start_date);
+        const endMin = parseMinutes(c.heureFin, c.end_date);
+
+        if (startMin !== null && endMin !== null) {
+            coursParJour[dayOfWeek].push({
+                ...c,
+                startMin,
+                endMin
+            });
+        }
+    });
+
+    for (let j = 1; j <= 5; j++) {
+        const layer = table.querySelector(`[data-day="${j}"]`);
+        if (!layer) continue;
+
+        const liste = coursParJour[j];
+        if (liste.length === 0) continue;
+
+        const chevauchements = calculerColonnes(liste);
+
+        chevauchements.forEach(item => {
+            const c = item.cours;
+            const topPx = ((c.startMin - startHour) / step) * 36;
+            const heightPx = ((c.endMin - c.startMin) / step) * 36;
+
+            const totalCols = item.totalColonnes;
+            const colIndex = item.colonne;
+
+            const widthPct = (100 / totalCols);
+            const leftPct = colIndex * widthPct;
+
+            const el = document.createElement("div");
+            const cleanMat = nomMatiere(c.matiere || c.text);
+            const profNom = obtenirNomProf(c);
+
+            el.className = "cours " + classeMatiere(c.matiere || c.text);
+            if (c.isAnnule) el.classList.add("annule");
+
+            el.style.left = `calc(${leftPct}% + 2px)`;
+            el.style.width = `calc(${widthPct}% - 4px)`;
+            el.style.top = topPx + "px";
+            el.style.height = Math.max(heightPx - 3, 34) + "px";
+
+            const hStart = String(Math.floor(c.startMin / 60)).padStart(2, "0") + ":" + String(c.startMin % 60).padStart(2, "0");
+            const hEnd = String(Math.floor(c.endMin / 60)).padStart(2, "0") + ":" + String(c.endMin % 60).padStart(2, "0");
+
+            el.innerHTML = `
+                <div class="horaire">${hStart} - ${hEnd}</div>
+                <div class="matiere">${cleanMat}</div>
+                ${profNom ? `<div class="prof">👤 ${profNom}</div>` : ''}
+                ${c.salle ? `<div class="salle">📍 ${c.salle}</div>` : ''}
+            `;
+
+            el.onclick = () => ouvrirModal(c, cleanMat, profNom, hStart, hEnd);
+            layer.appendChild(el);
+        });
+    }
+}
+
+function calculerColonnes(coursList) {
+    const tries = [...coursList].sort((a, b) => a.startMin - b.startMin || (b.endMin - b.startMin) - (a.endMin - a.startMin));
+    
+    const resultats = [];
+    const groupes = [];
+
+    tries.forEach(c => {
+        let placeDansGroupe = false;
+
+        for (let g of groupes) {
+            const chevauche = g.some(existing => (c.startMin < existing.endMin && c.endMin > existing.startMin));
+            if (chevauche) {
+                g.push(c);
+                placeDansGroupe = true;
+                break;
+            }
+        }
+
+        if (!placeDansGroupe) {
+            groupes.push([c]);
+        }
+    });
+
+    groupes.forEach(g => {
+        const colonnes = [];
+
+        g.forEach(c => {
+            let colIdx = 0;
+            while (colonnes[colIdx] && colonnes[colIdx] > c.startMin) {
+                colIdx++;
+            }
+            colonnes[colIdx] = c.endMin;
+
+            resultats.push({
+                cours: c,
+                colonne: colIdx,
+                totalColonnes: 1
+            });
+        });
+
+        const maxCols = Math.max(...resultats.filter(r => g.includes(r.cours)).map(r => r.colonne)) + 1;
+        resultats.filter(r => g.includes(r.cours)).forEach(r => r.totalColonnes = maxCols);
+    });
+
+    return resultats;
+}
+
+function ouvrirModal(c, nomClean, profNom, hStart, hEnd) {
+    document.getElementById("modalMatiere").textContent = nomClean;
+    document.getElementById("modalCodeMatiere").textContent = c.codeMatiere || c.matiere || '';
+    
+    const body = document.getElementById("modalBody");
+    
+    let html = `
+        <div class="modal-row">
+            <span class="label">⏰ Horaire</span>
+            <span class="valeur">${hStart} - ${hEnd}</span>
+        </div>
+        <div class="modal-row">
+            <span class="label">👤 Professeur</span>
+            <span class="valeur">${profNom || 'Non renseigné'}</span>
+        </div>
+        <div class="modal-row">
+            <span class="label">📍 Salle</span>
+            <span class="valeur">${c.salle || 'Non renseignée'}</span>
+        </div>
+    `;
+
+    if (c.groupes && c.groupes.length > 0) {
+        html += `<div class="modal-row"><span class="label">👥 Groupe / Classe</span><span class="valeur">${c.groupes.join(', ')}</span></div>`;
+    } else if (c.groupe) {
+        html += `<div class="modal-row"><span class="label">👥 Groupe</span><span class="valeur">${c.groupe}</span></div>`;
+    }
+
+    if (c.typeCours) {
+        html += `<div class="modal-row"><span class="label">📌 Type de cours</span><span class="valeur">${c.typeCours}</span></div>`;
+    }
+
+    if (c.contenu) {
+        html += `<div class="modal-row"><span class="label">📝 Remarque / Contenu</span><span class="valeur">${c.contenu}</span></div>`;
+    }
+
+    if (c.isAnnule) {
+        html += `
+            <div class="modal-row" style="background: rgba(248,113,113,0.15); color: #F87171;">
+                <span class="label" style="color:#F87171;">Statut</span>
+                <span class="valeur">❌ Cours Annulé ${c.motifAnnulation ? `(${c.motifAnnulation})` : ''}</span>
+            </div>
+        `;
+    } else if (c.isModifie) {
+        html += `
+            <div class="modal-row" style="background: rgba(251,191,36,0.15); color: #FBBF24;">
+                <span class="label" style="color:#FBBF24;">Statut</span>
+                <span class="valeur">⚠️ Cours Modifié</span>
+            </div>
+        `;
+    }
+
+    body.innerHTML = html;
+    document.getElementById("modalOverlay").classList.add("active");
+}
+
+function fermerModal(e) {
+    if (e.target.id === "modalOverlay") {
+        document.getElementById("modalOverlay").classList.remove("active");
+    }
+}
+
+function forcerFermerModal() {
+    document.getElementById("modalOverlay").classList.remove("active");
+}
+
+function afficherErreur(msg) {
+    const err = document.getElementById("error");
+    err.textContent = msg;
+    err.style.display = "block";
+}
+</script>
+
+</body>
+</html>

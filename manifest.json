@@ -3,9 +3,13 @@
 
     "name": "Customizer",
 
-    "version": "1.0.0",
+    "version": "1.1.2",
 
     "description": "Customizer pour École Directe Plus",
+
+    "icons": {
+        "128": "/logo.png"
+    },
 
     "permissions": [],
 
